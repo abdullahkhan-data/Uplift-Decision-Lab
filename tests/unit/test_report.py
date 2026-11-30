@@ -77,6 +77,36 @@ class TestConsistency:
         assert not report.ok
         assert "30%" in report.summary()
 
+    @pytest.mark.parametrize(
+        "text",
+        [
+            "Profit of $5k",  # magnitude suffix used to be ignored -> read as $5
+            "Profit of $5 million",
+            "Profit of 5M dollars",
+            "Loss of \u2212$12",  # Unicode minus sign flip
+            "Loss of \u2013$12",  # en dash used as a minus
+            "a .5% lift",  # leading-dot numbers used to be skipped entirely
+            "lift of 25 percent",
+        ],
+    )
+    def test_wrong_numbers_cannot_slip_through(self, text: str) -> None:
+        f = FactSheet()
+        f.money("profit", 5.0)
+        f.money("cost", 12.0)
+        f.pct("lift", 0.20)
+        f.count("n", 45)
+        assert not check_consistency(text, f).ok
+
+    def test_magnitudes_and_percent_words_match_correct_facts(self) -> None:
+        f = FactSheet()
+        f.money("rev", 1_234_000.0)
+        f.pct("lift", 0.25)
+        f.money("loss", -12.0)
+        text = "Revenue $1.2M ($1,234k), lift 25 percent, loss \u2212$12"
+        report = check_consistency(text, f)
+        assert report.ok, report.summary()
+        assert report.checked == 4
+
     def test_required_facts_and_literals(self) -> None:
         f = FactSheet()
         f.money("rev", 100.0)

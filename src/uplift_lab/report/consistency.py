@@ -17,11 +17,24 @@ from uplift_lab.report.facts import Fact, FactSheet, Unit, format_value
 
 _NUMBER = re.compile(
     r"(?<![\w.])"  # not glued to a word (e.g. "X5", "v1.2")
-    r"(?P<sign>-)?"
+    r"(?P<sign>[-\u2212\u2013])?"  # hyphen, Unicode minus or en dash used as a minus sign
     r"(?P<cur>\$)?"
-    r"(?P<num>\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?)"
-    r"(?P<suffix>%|x(?![A-Za-z]))?"
+    r"(?P<num>\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?|\.\d+)"
+    # Magnitudes ("$5k", "1.2M", "3 million") scale the value instead of being ignored.
+    r"(?P<scale>(?:[kKMB]|bn|\s?(?:thousand|million|billion))(?![A-Za-z]))?"
+    r"(?P<suffix>%|\s?percent(?![A-Za-z])|x(?![A-Za-z]))?"
 )
+
+#: Multipliers for the magnitude group of :data:`_NUMBER`.
+_SCALES: dict[str, float] = {
+    "k": 1e3,
+    "thousand": 1e3,
+    "m": 1e6,
+    "million": 1e6,
+    "b": 1e9,
+    "bn": 1e9,
+    "billion": 1e9,
+}
 
 #: Units a token of each kind may match.
 _COMPATIBLE: dict[str, tuple[Unit, ...]] = {
@@ -41,6 +54,7 @@ class NumberToken:
     decimals: int
     kind: str
     position: int
+    scale: float = 1.0
 
 
 @dataclass(frozen=True)
@@ -73,26 +87,29 @@ def extract_numbers(text: str) -> list[NumberToken]:
     tokens = []
     for m in _NUMBER.finditer(text):
         raw = m.group("num")
-        value = float(raw.replace(",", ""))
+        scale = _SCALES[m.group("scale").strip().lower()] if m.group("scale") else 1.0
+        value = float(raw.replace(",", "")) * scale
         if m.group("sign"):
             value = -value
         decimals = len(raw.split(".")[1]) if "." in raw else 0
+        suffix = (m.group("suffix") or "").strip()
         if m.group("cur"):
             kind = "money"
-        elif m.group("suffix") == "%":
+        elif suffix in {"%", "percent"}:
             kind = "pct"
-        elif m.group("suffix") == "x":
+        elif suffix == "x":
             kind = "ratio"
         else:
             kind = "plain"
-        tokens.append(NumberToken(m.group(0), value, decimals, kind, m.start()))
+        tokens.append(NumberToken(m.group(0), value, decimals, kind, m.start(), scale))
     return tokens
 
 
 def _matches(token: NumberToken, fact: Fact) -> bool:
     if fact.unit not in _COMPATIBLE[token.kind]:
         return False
-    tolerance = 0.5 * 10.0 ** (-token.decimals) + 1e-9
+    # Half a unit in the last digit shown, at the token's magnitude ("$1.2M" is +/- $50k).
+    tolerance = 0.5 * 10.0 ** (-token.decimals) * token.scale + 1e-9
     return abs(fact.display_value - token.value) <= tolerance
 
 
