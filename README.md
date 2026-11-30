@@ -63,10 +63,12 @@ from uplift_lab.decision import TreatmentEconomics, net_values, costs_of, optimi
 ds = make_synthetic(10_000, n_treatments=2, outcome="revenue", seed=0)
 train, test = ds.train_test_split(0.5, seed=0)
 model = DRLearner(random_state=0).fit(train.X, train.outcome("spend"), train.treatment)
-tau = model.predict(test.X)                      # (n, K) uplift per treatment
+tau = model.predict(test.X)  # (n, K) uplift per treatment
 
-econ = [TreatmentEconomics("A", cost_per_contact=1.0, value_per_unit=0.3),
-        TreatmentEconomics("B", cost_per_contact=1.5, value_per_unit=0.3)]
+econ = [
+    TreatmentEconomics("A", cost_per_contact=1.0, value_per_unit=0.3),
+    TreatmentEconomics("B", cost_per_contact=1.5, value_per_unit=0.3),
+]
 plan = optimize_allocation(net_values(tau, econ), costs_of(econ), budget=2_000)
 print(plan.n_targeted, plan.total_cost, plan.optimality_gap)
 ```

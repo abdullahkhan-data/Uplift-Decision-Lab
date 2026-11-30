@@ -75,7 +75,7 @@ nav.links a:hover { color: var(--text); }
 @media (max-width: 760px) { nav.links .opt { display: none; } }
 
 /* hero */
-.hero { padding: 72px 0 40px; }
+.hero { padding-top: 72px; padding-bottom: 40px; }
 .eyebrow { font: 500 13px/1 var(--mono); color: var(--accent); letter-spacing: 0.06em; text-transform: uppercase; }
 h1, h2 { font-family: var(--serif); font-weight: 400; letter-spacing: -0.01em; }
 h1 { font-size: clamp(40px, 7vw, 76px); line-height: 1.02; margin: 18px 0 18px; max-width: 15ch; }
@@ -183,3 +183,16 @@ pre { background: var(--surface); border: 1px solid var(--line); border-radius: 
 footer { border-top: 1px solid var(--line); padding: 32px 0 48px; color: var(--muted); font-size: 14px; }
 .note { color: var(--muted); font-size: 13px; margin-top: 10px; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+/* small screens: let grid/flex children shrink instead of widening the page */
+.tiles > *, .grid3 > *, .sim > *, .method-list > *, .out > * { min-width: 0; }
+.switch { flex-wrap: wrap; border-radius: 14px; }
+.tile .v { overflow-wrap: anywhere; }
+@media (max-width: 560px) {
+  nav.links { display: none; }
+  header.top .brand { margin-right: auto; }
+  .hero { padding-top: 40px; }
+  .tile .v { font-size: 22px; }
+  .chart { height: 280px; }
+  .memo-frame { height: 1100px; }
+}
