@@ -1,0 +1,147 @@
+[project]
+name = "uplift-decision-lab"
+version = "0.1.0"
+description = "Uplift modelling with a decision layer: who to target, with which offer, and what it is worth."
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+authors = [{ name = "Abdullah Khan" }]
+requires-python = ">=3.12"
+keywords = [
+    "uplift-modeling",
+    "causal-inference",
+    "heterogeneous-treatment-effects",
+    "next-best-action",
+    "marketing-analytics",
+    "customer-value-management",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Science/Research",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Scientific/Engineering :: Information Analysis",
+    "Typing :: Typed",
+]
+dependencies = [
+    "numpy>=1.26",
+    "pandas>=2.2",
+    "scikit-learn>=1.5",
+    "scipy>=1.13",
+    "pydantic>=2.7",
+    "pyyaml>=6.0",
+    "typer>=0.12",
+    "joblib>=1.4",
+]
+
+[project.optional-dependencies]
+lightgbm = ["lightgbm>=4.3"]
+xgboost = ["xgboost>=2.0"]
+api = ["fastapi>=0.110", "uvicorn>=0.29"]
+mlflow = ["mlflow-skinny>=2.12"]
+
+[project.scripts]
+uplift = "uplift_lab.cli:app"
+
+[project.urls]
+Homepage = "https://abdullahkhan-data.github.io/uplift-decision-lab/"
+Source = "https://github.com/abdullahkhan-data/uplift-decision-lab"
+Issues = "https://github.com/abdullahkhan-data/uplift-decision-lab/issues"
+Changelog = "https://github.com/abdullahkhan-data/uplift-decision-lab/blob/main/CHANGELOG.md"
+
+[build-system]
+requires = ["uv_build>=0.9,<0.14"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "uplift_lab"
+
+[dependency-groups]
+dev = [
+    "hypothesis>=6.100",
+    "mypy>=1.10",
+    "pandas-stubs>=2.2",
+    "pre-commit>=3.7",
+    "pytest>=8.2",
+    "pytest-cov>=5.0",
+    "ruff>=0.5",
+    "types-pyyaml>=6.0",
+    "fastapi>=0.110",
+    "httpx>=0.27",
+]
+
+# ---------------------------------------------------------------- ruff
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = [
+    "E", "W", "F", "I", "B", "UP", "N", "S", "C4", "SIM", "RUF", "PT", "RET", "ARG",
+    "PL", "NPY", "PERF", "D",
+]
+ignore = [
+    "PLR0913",  # estimators and config objects legitimately take many arguments
+    "PLR2004",  # magic values are fine in numeric code and tests
+    "PLR0911",  # small dispatch functions read better with early returns
+    "PLR0917",  # scikit-learn estimators take keyword-capable positional params
+    "D105", "D107", "D203", "D213", "D417",
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "D", "PLR0915", "ARG001", "S311", "N803", "N806"]
+"src/**" = ["N803", "N806"]  # X is the conventional name for a feature matrix
+"src/uplift_lab/models/meta.py" = ["ARG002"]  # _fit implementations share one signature
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+# ---------------------------------------------------------------- mypy
+[tool.mypy]
+python_version = "3.12"
+strict = true
+files = ["src", "tests"]
+warn_unreachable = true
+pretty = true
+
+[[tool.mypy.overrides]]
+module = ["sklearn.*", "scipy.*", "lightgbm.*", "xgboost.*", "joblib.*", "mlflow.*", "uvicorn.*"]
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = ["tests.*"]
+disallow_untyped_decorators = false
+
+# ---------------------------------------------------------------- pytest
+[tool.pytest.ini_options]
+minversion = "8.0"
+testpaths = ["tests"]
+addopts = [
+    "-ra",
+    "--strict-markers",
+    "--strict-config",
+    "--cov=uplift_lab",
+    "--cov-report=term-missing:skip-covered",
+    "--cov-fail-under=90",
+]
+markers = [
+    "slow: longer-running integration tests",
+    "network: tests that need internet access (skipped by default in CI)",
+]
+filterwarnings = ["error::DeprecationWarning:uplift_lab.*"]
+
+[tool.coverage.run]
+branch = true
+source = ["uplift_lab"]
+
+[tool.coverage.report]
+exclude_also = [
+    "if TYPE_CHECKING:",
+    "raise NotImplementedError",
+    "@overload",
+    "\\.\\.\\.",
+]

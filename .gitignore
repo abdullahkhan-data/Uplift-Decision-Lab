@@ -1,0 +1,34 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+build/
+dist/
+
+# Tooling caches
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.hypothesis/
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+
+# Data: raw datasets are downloaded and cached, never committed
+data/raw/
+*.csv
+*.parquet
+.cache/
+
+# Run outputs (curated results live in results/ and are committed deliberately)
+runs/
+mlruns/
+*.joblib
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
