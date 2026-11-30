@@ -145,9 +145,12 @@ class TestSynthetic:
 
     @pytest.mark.parametrize(
         ("kwargs", "match"),
-        [({"n_treatments": 4}, "n_treatments"), ({"n_samples": 5}, "n_samples"),
-         ({"outcome": "count"}, "unknown outcome")],
-    )  # fmt: skip
+        [
+            ({"n_treatments": 4}, "n_treatments"),
+            ({"n_samples": 5}, "n_samples"),
+            ({"outcome": "count"}, "unknown outcome"),
+        ],
+    )
     def test_invalid_arguments(self, kwargs: dict[str, object], match: str) -> None:
         with pytest.raises(ValueError, match=match):
             make_synthetic(**kwargs)  # type: ignore[arg-type]

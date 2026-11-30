@@ -110,9 +110,18 @@ def prepare_hillstrom(raw: pd.DataFrame, *, checksum: str | None = None) -> Upli
     The ordinal ``history_segment`` is a binned copy of ``history`` and is dropped.
     """
     expected = {
-        "recency", "history", "mens", "womens", "zip_code", "newbie", "channel",
-        "segment", "visit", "conversion", "spend",
-    }  # fmt: skip
+        "recency",
+        "history",
+        "mens",
+        "womens",
+        "zip_code",
+        "newbie",
+        "channel",
+        "segment",
+        "visit",
+        "conversion",
+        "spend",
+    }
     missing = expected - set(raw.columns)
     if missing:
         raise ValueError(f"raw Hillstrom data is missing columns: {sorted(missing)}")

@@ -244,9 +244,14 @@ class TestGroundTruthRecovery:
 
     @pytest.mark.parametrize(
         ("cls", "min_corr"),
-        [(SLearner, 0.8), (TLearner, 0.65), (XLearner, 0.75), (DRLearner, 0.7),
-         (TransformedOutcomeLearner, 0.3)],
-    )  # fmt: skip
+        [
+            (SLearner, 0.8),
+            (TLearner, 0.65),
+            (XLearner, 0.75),
+            (DRLearner, 0.7),
+            (TransformedOutcomeLearner, 0.3),
+        ],
+    )
     def test_correlation_with_true_cate(
         self, continuous_data: UpliftDataset, cls: type, min_corr: float
     ) -> None:
@@ -260,14 +265,18 @@ class TestGroundTruthRecovery:
             assert pred[:, k].mean() == pytest.approx(truth[:, k].mean(), abs=0.15)
 
     def test_dr_learner_corrects_confounding(self) -> None:
-        ds = make_synthetic(8000, outcome="continuous", assignment="confounded",
-                            confounding_strength=1.5, seed=7)  # fmt: skip
+        ds = make_synthetic(
+            8000, outcome="continuous", assignment="confounded", confounding_strength=1.5, seed=7
+        )
         assert ds.true_effects is not None
         true_ate = ds.true_effects["y"].mean(axis=0)
         naive = np.array(
-            [ds.outcome("y")[ds.treatment == k].mean() - ds.outcome("y")[ds.treatment == 0].mean()
-             for k in (1, 2)]
-        )  # fmt: skip
+            [
+                ds.outcome("y")[ds.treatment == k].mean()
+                - ds.outcome("y")[ds.treatment == 0].mean()
+                for k in (1, 2)
+            ]
+        )
         dr = DRLearner(propensity_model="linear", random_state=0).fit(
             ds.X, ds.outcome("y"), ds.treatment
         )
