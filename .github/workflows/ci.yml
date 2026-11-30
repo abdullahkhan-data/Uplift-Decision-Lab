@@ -48,7 +48,7 @@ jobs:
       - run: uv sync --locked --all-extras
       - name: Pytest with coverage gate (>= 90%)
         run: uv run pytest --cov-report=xml
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: matrix.python-version == '3.12'
         with:
           name: coverage-xml
