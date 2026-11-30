@@ -81,6 +81,11 @@ class TestPipeline:
         assert results["selection"]["method"] == "validation"
         assert results["selection"]["selected"] in {"t_learner", "x_learner", "dr_learner"}
         assert len(results["estimators"]) == 3
+        for est in results["estimators"]:
+            gt = est["ground_truth"]
+            assert [g["arm_name"] for g in gt] == ["treatment_1", "treatment_2"]
+            assert gt[0]["correlation"] > 0.3
+        assert results["decision"]["ground_truth"]["covered_by_interval"] is True
 
     def test_decision_respects_budget_and_guardrails(self, results: dict[str, Any]) -> None:
         dec = results["decision"]

@@ -138,7 +138,10 @@ markers = [
     "slow: longer-running integration tests",
     "network: tests that need internet access (skipped by default in CI)",
 ]
-filterwarnings = ["error::DeprecationWarning:uplift_lab.*"]
+filterwarnings = [
+    "error::DeprecationWarning:uplift_lab.*",
+    "ignore:Using `httpx` with `starlette.testclient` is deprecated",
+]
 
 [tool.coverage.run]
 branch = true

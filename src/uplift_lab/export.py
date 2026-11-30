@@ -91,6 +91,7 @@ def site_payload(results: dict[str, Any]) -> dict[str, Any]:
                 "allocation": dec["allocation"],
                 "policies": dec["policies"],
                 "vs_random": dec.get("vs_random"),
+                "ground_truth": dec.get("ground_truth"),
                 "measurement": dec["measurement"],
                 "fairness": dec["fairness"],
                 "exclusions": dec["exclusions"],

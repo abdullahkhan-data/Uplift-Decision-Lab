@@ -173,11 +173,13 @@ def evaluate_stage(
 ) -> list[dict[str, Any]]:
     """Held-out evaluation of every estimator."""
     out = []
+    truth = (test.true_effects or {}).get(cfg.data.outcome)
     for name, model in fit.models.items():
+        pred = model.predict(test.X)
         arms = evaluate_uplift(
             test.outcome(cfg.data.outcome),
             test.treatment,
-            model.predict(test.X),
+            pred,
             arm_names=test.treatment_names,
             k=cfg.evaluation.k,
             n_bins=cfg.evaluation.n_bins,
@@ -194,9 +196,26 @@ def evaluate_stage(
                 "mean_qini_coefficient": float(
                     np.mean([a.qini_coefficient.estimate for a in arms])
                 ),
+                "ground_truth": None if truth is None else _truth_metrics(pred, truth, test),
             }
         )
     return out
+
+
+def _truth_metrics(
+    pred: FloatArray, truth: FloatArray, test: UpliftDataset
+) -> list[dict[str, Any]]:
+    """Recovery of the known effects (synthetic data only): correlation, RMSE, ATE error."""
+    return [
+        {
+            "arm_name": test.treatment_names[k + 1],
+            "correlation": float(np.corrcoef(pred[:, k], truth[:, k])[0, 1]),
+            "rmse": float(np.sqrt(np.mean((pred[:, k] - truth[:, k]) ** 2))),
+            "true_ate": float(truth[:, k].mean()),
+            "predicted_ate": float(pred[:, k].mean()),
+        }
+        for k in range(truth.shape[1])
+    ]
 
 
 # ----------------------------------------------------------------------------- decide
@@ -257,6 +276,22 @@ def _paired_difference(
     return {
         "incremental_outcome": _total(gain_a - gain_b),
         "incremental_profit": _total(profit_a - profit_b),
+    }
+
+
+def _policy_truth(
+    test: UpliftDataset, outcome: str, policies: list[dict[str, Any]], assignment: IntArray
+) -> dict[str, Any] | None:
+    """True incremental outcome of the recommended policy (synthetic data only)."""
+    if test.true_mean_outcomes is None or outcome not in test.true_mean_outcomes:
+        return None
+    mu = test.true_mean_outcomes[outcome]
+    true_total = float((mu[np.arange(len(assignment)), assignment] - mu[:, 0]).sum())
+    est = policies[0]["incremental_outcome"]
+    return {
+        "recommended_true_incremental_outcome": true_total,
+        "recommended_estimate": est["estimate"],
+        "covered_by_interval": bool(est["lower"] <= true_total <= est["upper"]),
     }
 
 
@@ -512,6 +547,7 @@ def decision_stage(
         },
         "policies": policies,
         "vs_random": _paired_difference(alloc.assignment, random_policy, gamma, econ),
+        "ground_truth": _policy_truth(test, cfg.data.outcome, policies, alloc.assignment),
         "measurement": _measurement_plan(cfg, test, alloc.assignment, policies[0], econ),
         "fairness": fairness,
         "sensitivity": _sensitivity(tau, econ, budget, alloc.total_cost, eligible),
