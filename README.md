@@ -186,7 +186,7 @@ uses this from data audit to scale-up: [docs/playbook.md](docs/playbook.md). Mod
 ## Engineering
 
 - `src/` layout, Python 3.12, `uv` lockfile; `ruff` lint (including flake8-bandit rules)
-  and format; `mypy --strict`; `pytest` with a 90% coverage gate (currently about 97%);
+  and format; `mypy --strict`; `pytest` with a 90% coverage gate (currently about 96%);
   pre-commit hooks.
 - GitHub Actions: lint, types, tests on Python 3.12 and 3.13, `pip-audit` on locked
   dependencies; GitHub Pages deployment of `site/`.
