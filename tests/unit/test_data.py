@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import hashlib
+import io
 from pathlib import Path
 
 import numpy as np
@@ -33,7 +34,7 @@ def _fake_downloader(payload: bytes):  # type: ignore[no-untyped-def]
 
 class TestHillstromLoader:
     def test_prepare_encodes_arms_features_and_outcomes(self) -> None:
-        raw = pd.read_csv(pd.io.common.StringIO(RAW_CSV))
+        raw = pd.read_csv(io.StringIO(RAW_CSV))
         ds = prepare_hillstrom(raw)
         assert ds.treatment.tolist() == [2, 0, 2, 1, 0]
         assert ds.treatment_names == ("No E-Mail", "Mens E-Mail", "Womens E-Mail")
@@ -46,7 +47,7 @@ class TestHillstromLoader:
         assert "history_segment" not in ds.feature_names
 
     def test_prepare_rejects_missing_columns_and_unknown_arms(self) -> None:
-        raw = pd.read_csv(pd.io.common.StringIO(RAW_CSV))
+        raw = pd.read_csv(io.StringIO(RAW_CSV))
         with pytest.raises(ValueError, match="missing columns"):
             prepare_hillstrom(raw.drop(columns=["spend"]))
         bad = raw.copy()

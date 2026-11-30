@@ -93,7 +93,7 @@ ignore = [
 ]
 
 [tool.ruff.lint.per-file-ignores]
-"tests/**" = ["S101", "D", "PLR0915", "ARG001", "S311", "N803", "N806"]
+"tests/**" = ["S101", "D", "PLR0915", "ARG001", "S311", "N803", "N806", "PLC0415", "E402"]
 "src/**" = ["N803", "N806"]  # X is the conventional name for a feature matrix
 "src/uplift_lab/models/meta.py" = ["ARG002"]  # _fit implementations share one signature
 
