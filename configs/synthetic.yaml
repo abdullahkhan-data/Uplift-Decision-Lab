@@ -1,0 +1,31 @@
+# Synthetic validation run: same pipeline, but the true uplift of every customer is known.
+name: synthetic-validation
+description: >
+  Synthetic two-treatment experiment with conversion and spend outcomes and known
+  heterogeneous effects (including a harmful region), used to validate the pipeline.
+seed: 7
+
+data:
+  source: synthetic
+  outcome: spend
+  secondary_outcome: conversion
+  test_size: 0.5
+  synthetic: {n_samples: 40000, n_treatments: 2, outcome: revenue, assignment: rct}
+
+estimators:
+  - {name: s_learner, base_model: hgb}
+  - {name: t_learner, base_model: hgb}
+  - {name: x_learner, base_model: hgb}
+  - {name: transformed_outcome, base_model: hgb}
+  - {name: dr_learner, base_model: hgb}
+primary_estimator: auto
+
+evaluation: {n_bootstrap: 200, k: 0.3, n_bins: 10, n_folds: 5}
+
+decision:
+  budget: 4000
+  economics:
+    treatment_1: {cost_per_contact: 1.0, value_per_unit: 0.3}
+    treatment_2: {cost_per_contact: 1.5, value_per_unit: 0.3}
+  fairness_attribute: group
+  min_segment_size: 1000

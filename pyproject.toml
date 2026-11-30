@@ -98,6 +98,9 @@ ignore = [
 ]
 "src/**" = ["N803", "N806"]  # X is the conventional name for a feature matrix
 "src/uplift_lab/models/meta.py" = ["ARG002"]  # _fit implementations share one signature
+"src/uplift_lab/cli.py" = ["PLC0415"]  # lazy imports keep `uplift --help` fast
+"src/uplift_lab/tracking.py" = ["PLC0415"]  # optional mlflow dependency
+"scripts/**" = ["T201", "INP001"]
 
 [tool.ruff.lint.pydocstyle]
 convention = "google"
@@ -106,9 +109,10 @@ convention = "google"
 [tool.mypy]
 python_version = "3.12"
 strict = true
-files = ["src", "tests"]
+files = ["src", "tests", "scripts"]
 warn_unreachable = true
 pretty = true
+plugins = ["pydantic.mypy"]
 
 [[tool.mypy.overrides]]
 module = ["sklearn.*", "scipy.*", "lightgbm.*", "xgboost.*", "joblib.*", "mlflow.*", "uvicorn.*"]

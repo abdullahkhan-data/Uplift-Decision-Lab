@@ -1,0 +1,59 @@
+# Hillstrom MineThatData e-mail experiment: which customers should get which e-mail?
+#
+# Cost and margin figures are ASSUMPTIONS for illustration (the dataset has no cost
+# data). Change them to your own numbers; the site's ROI simulator lets you explore them.
+name: hillstrom-email-targeting
+description: >
+  Two-week spend uplift from a men's or women's merchandise e-mail versus no e-mail,
+  64,000 customers of a US multichannel retailer (Hillstrom, 2008).
+seed: 42
+
+data:
+  source: hillstrom
+  outcome: spend              # revenue per customer in the two weeks after the e-mail
+  secondary_outcome: conversion
+  test_size: 0.5              # half the customers are held out for evaluation and decisions
+  validation_size: 0.25       # share of the training half used to pick the primary estimator
+
+estimators:
+  - {name: s_learner, base_model: hgb}
+  - {name: t_learner, base_model: hgb}
+  - {name: x_learner, base_model: hgb}
+  - {name: transformed_outcome, base_model: hgb}
+  - {name: dr_learner, base_model: hgb}
+primary_estimator: auto       # best mean Qini coefficient on the validation split
+
+evaluation:
+  n_bootstrap: 200
+  k: 0.3
+  n_bins: 10
+  n_folds: 5
+
+decision:
+  budget: 1500                # campaign budget for the held-out population (32,000 customers)
+  method: auto
+  economics:                  # assumptions: fully loaded cost per e-mail, gross margin on spend
+    Mens E-Mail: {cost_per_contact: 0.10, value_per_unit: 0.35}
+    Womens E-Mail: {cost_per_contact: 0.10, value_per_unit: 0.35}
+  exclusions:
+    - {name: purchased-last-month-cooldown, column: recency, op: "<=", value: 1}
+  holdout_fraction: null      # sized automatically for 80% power
+  fairness_attribute: zip_code
+  fairness_threshold: 0.8
+  min_segment_size: 1500
+  segment_depth: 3
+  alpha: 0.05
+  power: 0.8
+
+feature_labels:
+  recency: months since last purchase
+  history: past-year spend ($)
+  mens: bought men's merchandise
+  womens: bought women's merchandise
+  newbie: new customer
+  zip_rural: rural address
+  zip_suburban: suburban address
+  zip_urban: urban address
+  channel_multichannel: multichannel buyer
+  channel_phone: phone buyer
+  channel_web: web buyer
