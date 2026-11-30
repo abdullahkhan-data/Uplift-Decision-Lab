@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Uplift Decision Lab</title>
+<meta name="description" content="Uplift modelling with a decision layer: who to target, with which offer, and what it is worth. Budget-constrained targeting, doubly robust policy value with confidence intervals, and a verified executive memo.">
+<meta name="theme-color" content="#0b0f12">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b0f12'/%3E%3Cpath d='M6 24 C12 22 14 10 26 8' stroke='%2334d3be' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+<script>
+  try { const t = localStorage.getItem("udl-theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#">Uplift <span>Decision</span> Lab</a>
+    <nav class="links" aria-label="Sections">
+      <a href="#curves">Curves</a>
+      <a href="#simulator">ROI simulator</a>
+      <a href="#estimators" class="opt">Estimators</a>
+      <a href="#memo" class="opt">Memo</a>
+      <a href="#method" class="opt">Method</a>
+      <a href="https://github.com/abdullahkhan-data/uplift-decision-lab">GitHub</a>
+    </nav>
+    <button class="icon-btn" id="theme" type="button" aria-label="Switch to light theme">Light</button>
+  </div>
+</header>
+
+<main id="main">
+  <div class="wrap hero">
+    <div class="eyebrow">Open-source &middot; Python &middot; Apache-2.0</div>
+    <h1>Who to target, with <em>which offer</em>, and what it is worth.</h1>
+    <p class="lede">Uplift libraries estimate who responds to a campaign. Uplift Decision Lab takes the
+      next step: it chooses who gets which treatment under a budget, values the plan on held-out
+      customers with confidence intervals, sets guardrails, designs the follow-up test and writes a
+      one-page memo in which every number is checked against the run.</p>
+    <div class="cta">
+      <a class="btn primary" href="#simulator">Try the ROI simulator</a>
+      <a class="btn" href="https://github.com/abdullahkhan-data/uplift-decision-lab">View on GitHub</a>
+    </div>
+
+    <div style="margin-top:36px; display:flex; flex-wrap:wrap; gap:12px; align-items:center">
+      <div class="switch" role="group" aria-label="Dataset">
+        <button type="button" data-ds="hillstrom" aria-pressed="true">Hillstrom: spend</button>
+        <button type="button" data-ds="hillstrom-conversion" aria-pressed="false">Hillstrom: purchases</button>
+        <button type="button" data-ds="synthetic" aria-pressed="false">Synthetic validation</button>
+      </div>
+      <span id="ds-badge" class="badge"></span>
+    </div>
+    <p id="ds-desc" class="note"></p>
+    <div class="tiles" id="tiles" aria-live="polite"></div>
+  </div>
+
+  <section>
+    <div class="wrap">
+      <div class="eyebrow">Why</div>
+      <h2>Libraries estimate uplift. This decides and measures.</h2>
+      <p class="sub">causalml, EconML and scikit-uplift fit models. A marketing or customer-value team
+        still has to turn scores into a plan the finance team will sign. That missing layer is what
+        this project ships.</p>
+      <div class="grid3">
+        <div class="card"><h3>Decide under constraints</h3><p>Budget, capacity and per-treatment
+          limits across several offers, solved as a multiple-choice knapsack. A greedy solver reports
+          its LP upper bound; an exact MILP verifies it.</p></div>
+        <div class="card"><h3>Measure honestly</h3><p>Every policy is valued on customers the models
+          never saw, with doubly robust scores and 95% intervals, and compared with the obvious
+          alternatives: random targeting and contacting everyone.</p></div>
+        <div class="card"><h3>Ship with guardrails</h3><p>Exclusion rules, a sized holdout for ongoing
+          measurement, a fairness screen, sensitivity analysis and a memo whose numbers cannot drift
+          from the results.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="curves">
+    <div class="wrap">
+      <div class="eyebrow">Held-out evaluation</div>
+      <h2>Qini and uplift curves</h2>
+      <p class="sub">Customers ranked by predicted uplift, best first. The higher the curve above the
+        random-targeting diagonal, the better the model separates people who respond because of the
+        e-mail from those who would have bought anyway.</p>
+      <div class="controls">
+        <label class="field">Treatment <select id="c-arm"></select></label>
+        <label class="field">Estimator <select id="c-est"></select></label>
+        <label class="field">Curve <select id="c-kind">
+          <option value="qini">Qini curve</option><option value="uplift">Uplift curve</option>
+        </select></label>
+        <label class="check"><input type="checkbox" id="c-oracle"> Show oracle (ex-post best ranking)</label>
+      </div>
+      <div class="chart-card">
+        <svg id="curve" class="chart" role="img" aria-labelledby="curve-title"><title id="curve-title">Qini curve</title></svg>
+        <div class="tooltip" id="curve-tip"></div>
+        <div class="legend" id="curve-legend"></div>
+      </div>
+      <p class="note" id="curve-note"></p>
+    </div>
+  </section>
+
+  <section id="simulator">
+    <div class="wrap">
+      <div class="eyebrow">Interactive</div>
+      <h2>ROI simulator</h2>
+      <p class="sub">Change the budget, contact cost and margin. Customers are taken in order of
+        predicted uplift, one decile at a time, and each decile is valued with its <em>held-out</em>
+        doubly robust uplift, so the numbers are what the ranking actually delivered, not what the
+        model hoped for.</p>
+      <div class="sim">
+        <div class="panel">
+          <label class="field">Treatment
+            <select id="s-arm"></select></label>
+          <div>
+            <div class="row"><label for="s-budget">Budget</label><output id="s-budget-o"></output></div>
+            <input type="range" id="s-budget" min="0" max="100" step="1">
+          </div>
+          <div>
+            <div class="row"><label for="s-cost">Cost per contact</label><output id="s-cost-o"></output></div>
+            <input type="range" id="s-cost" min="0.01" max="2" step="0.01">
+          </div>
+          <div>
+            <div class="row"><label for="s-margin" id="s-margin-l">Margin on incremental revenue</label><output id="s-margin-o"></output></div>
+            <input type="range" id="s-margin" min="0.05" max="1" step="0.01">
+          </div>
+          <label class="field">Customer base size
+            <input type="number" id="s-base" min="100" step="1000"></label>
+          <label class="check"><input type="checkbox" id="s-stop" checked> Stop at predicted break-even</label>
+        </div>
+        <div>
+          <div class="out" id="s-out" aria-live="polite"></div>
+          <div class="chart-card">
+            <svg id="deciles" class="chart" style="height:280px" role="img" aria-labelledby="dec-title"><title id="dec-title">Held-out uplift by decile</title></svg>
+            <div class="tooltip" id="dec-tip"></div>
+            <div class="legend"><span><i style="border-color:var(--accent);border-top-width:8px"></i>Targeted decile</span><span><i style="border-color:var(--neutral);border-top-width:8px"></i>Not targeted</span></div>
+          </div>
+          <p class="note">Deciles of the held-out half of the experiment, scaled to the customer base.
+            Assumptions for cost and margin are illustrative. The Python optimiser works per customer
+            and handles several treatments with different costs; this page is a decile-level view.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="estimators">
+    <div class="wrap">
+      <div class="eyebrow">Comparison</div>
+      <h2>Estimators on held-out customers</h2>
+      <p class="sub">Five meta-learners behind one scikit-learn compatible interface. Intervals are
+        95% stratified bootstrap. The highlighted estimator was chosen on a separate validation split
+        and drives the decisions.</p>
+      <div class="table-wrap"><table id="est-table"></table></div>
+      <h3 style="margin-top:32px">Policies compared</h3>
+      <p class="sub">Incremental outcome and profit of each policy on held-out customers (doubly robust,
+        95% intervals).</p>
+      <div class="table-wrap"><table id="pol-table"></table></div>
+      <p class="note" id="vs-random"></p>
+      <h3 style="margin-top:32px">Who responds: uplift segments</h3>
+      <p class="sub" id="seg-sub"></p>
+      <div class="segments" id="segments"></div>
+    </div>
+  </section>
+
+  <section id="memo">
+    <div class="wrap">
+      <div class="eyebrow">Generated from the run</div>
+      <h2>Sample executive memo</h2>
+      <p class="sub">Rendered deterministically from the results file. A checker confirms that every
+        number in it matches the run; an optional LLM pass may rewrite the wording but is rejected if
+        any number changes.</p>
+      <iframe class="memo-frame" id="memo-frame" title="Executive memo" src="data/memo-hillstrom.html" loading="lazy"></iframe>
+      <p class="note"><a id="memo-link" href="data/memo-hillstrom.html">Open the memo on its own page</a></p>
+    </div>
+  </section>
+
+  <section id="method">
+    <div class="wrap">
+      <div class="eyebrow">Methodology</div>
+      <h2>How the numbers are made</h2>
+      <div class="method-list">
+        <div class="card"><h3>Estimators</h3><p>S-, T- and X-learners (Künzel et al., 2019), the
+          transformed outcome (Athey &amp; Imbens, 2015) and the DR-learner (Kennedy, 2023) with
+          cross-fitted nuisances. All handle several treatments against one control.</p></div>
+        <div class="card"><h3>Evaluation</h3><p>Qini curves (Radcliffe, 2007) and uplift curves, both
+          normalised against the ex-post oracle ranking, uplift@30%, calibration by decile and
+          stratified bootstrap intervals. Ties are evaluated as groups.</p></div>
+        <div class="card"><h3>Policy value</h3><p>Augmented inverse-propensity scores with cross-fitted
+          outcome models value any targeting policy on held-out customers; differences between
+          policies use paired scores so intervals are tight.</p></div>
+        <div class="card"><h3>Decision and design</h3><p>A multiple-choice knapsack optimiser with an
+          LP bound, sensitivity analysis, exclusion rules, a fairness screen, and power and sample-size
+          calculations for the holdout and the next pilot.</p></div>
+      </div>
+      <p class="note">Full formulas and references: <a href="https://github.com/abdullahkhan-data/uplift-decision-lab/blob/main/docs/methodology.md">docs/methodology.md</a>.
+        Reproduce every number on this page:</p>
+      <pre><code>uv sync --all-extras
+make reproduce        # synthetic + Hillstrom runs, results/ and site/data/</code></pre>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>Uplift Decision Lab v0.1.0 &middot; Apache-2.0 &middot;
+      <a href="https://github.com/abdullahkhan-data/uplift-decision-lab">Source on GitHub</a></p>
+    <p>Data: Kevin Hillstrom, <em>MineThatData E-Mail Analytics and Data Mining Challenge</em> (2008).
+      The dataset is downloaded from its original source and is not redistributed here; only aggregate
+      results are shown. Cost and margin figures are illustrative assumptions.</p>
+    <p id="run-meta"></p>
+  </div>
+</footer>
+
+<script src="data/results.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

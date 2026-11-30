@@ -1,9 +1,11 @@
 # Developer tasks. Every target runs through uv, so the locked environment is used.
 .DEFAULT_GOAL := help
 UV ?= uv
+# Committed results were produced single-threaded; it also avoids OpenMP oversubscription.
+export OMP_NUM_THREADS ?= 1
 
 .PHONY: help install lint format typecheck test check reproduce reproduce-synthetic \
-        reproduce-hillstrom site serve-site serve-api docker clean
+        reproduce-hillstrom reproduce-hillstrom-conversion serve-site serve-api docker clean
 
 help: ## Show this help
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  %-22s %s\n", $$1, $$2}'
@@ -36,7 +38,11 @@ reproduce-hillstrom: ## Hillstrom run (downloads and verifies the data) -> resul
 	$(UV) run uplift run --config configs/hillstrom.yaml --out runs/hillstrom
 	$(UV) run python scripts/publish_run.py runs/hillstrom hillstrom
 
-reproduce: reproduce-synthetic reproduce-hillstrom ## Re-create every committed result
+reproduce-hillstrom-conversion: ## Hillstrom run with purchases as the outcome
+	$(UV) run uplift run --config configs/hillstrom-conversion.yaml --out runs/hillstrom-conversion
+	$(UV) run python scripts/publish_run.py runs/hillstrom-conversion hillstrom-conversion
+
+reproduce: reproduce-hillstrom reproduce-hillstrom-conversion reproduce-synthetic ## Re-create every committed result
 
 serve-site: ## Preview the static site at http://localhost:8001
 	$(UV) run python -m http.server 8001 --directory site
