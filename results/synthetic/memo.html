@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Targeting recommendation: synthetic-validation</title>
+<style>
+  :root { color-scheme: light dark; --fg:#1b1f24; --bg:#ffffff; --muted:#5b6470; --line:#d9dee4;
+          --accent:#0f8f80; }
+  @media (prefers-color-scheme: dark) {
+    :root { --fg:#e6e9ee; --bg:#0d1117; --muted:#9aa4b2; --line:#2a313b; --accent:#34d3be; }
+  }
+  body { font: 15px/1.55 Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+          color: var(--fg); background: var(--bg); max-width: 860px; margin: 2rem auto;
+          padding: 0 16px; }
+  h1 { font-size: 1.6rem; margin-bottom: .25rem; }
+  h2 { font-size: 1.1rem; margin-top: 1.6rem; border-bottom: 1px solid var(--line);
+        padding-bottom: .25rem; color: var(--accent); }
+  table { border-collapse: collapse; width: 100%; margin: .5rem 0 1rem; font-size: .92rem; }
+  th, td { border-bottom: 1px solid var(--line); padding: .35rem .5rem; text-align: left;
+            vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; }
+  .num { text-align: right; font-variant-numeric: tabular-nums; }
+  @media print { body { margin: 0; max-width: none; } }
+</style>
+</head>
+<body>
+<main>
+<h1>Targeting recommendation: synthetic-validation</h1>
+<p><strong>Synthetic data.</strong> All figures below come from a simulated experiment used to validate the method, not from a real campaign.</p>
+<h2>Recommendation</h2>
+<p>Contact 3,850 of 19,999 customers (19.3%) - send 3,550 the treatment_1 and 300 the treatment_2 - within the $4,000 budget, choosing customers and offers with the X-learner uplift model. Expected incremental spend: <strong>$52,214</strong> (95% CI $40,579 to $63,849); expected incremental profit after contact costs of $4,000: <strong>$11,664</strong> (95% CI $8,186 to $15,143).</p>
+<p>Return on contact spend: 2.92x (incremental profit divided by contact cost).</p>
+<p>Against random selection of the same number of customers, the uplift ranking adds <strong>$11,464</strong> profit (95% CI $7,646 to $15,283), so the model's ranking adds value beyond the offer and budget choice.</p>
+<p><strong>The budget is binding.</strong> Uplift NBA, no budget limit would cost $15,140 and earn an estimated $16,102 profit (95% CI $10,764 to $21,441); consider raising the budget.</p>
+<h2>Why this plan</h2>
+<table><thead><tr><th >Policy</th><th class="num">Contacted</th><th class="num">Cost</th><th class="num">Incremental spend (95% CI)</th><th class="num">Profit</th></tr></thead><tbody><tr><td >Uplift-targeted (recommended)</td><td class="num">3,850</td><td class="num">$4,000</td><td class="num">$52,214 ($40,579 to $63,849)</td><td class="num">$11,664</td></tr><tr><td >Random targeting, same budget</td><td class="num">3,850</td><td class="num">$4,000</td><td class="num">$14,000 ($5,535 to $22,465)</td><td class="num">$200</td></tr><tr><td >Contact everyone: treatment_1 (over budget)</td><td class="num">19,999</td><td class="num">$19,999</td><td class="num">$79,563 ($59,792 to $99,333)</td><td class="num">$3,870</td></tr><tr><td >Contact everyone: treatment_2 (over budget)</td><td class="num">19,999</td><td class="num">$29,998</td><td class="num">$29,542 ($9,731 to $49,353)</td><td class="num">-$21,136</td></tr><tr><td >Uplift NBA, no budget limit (over budget)</td><td class="num">13,206</td><td class="num">$15,140</td><td class="num">$104,140 ($86,328 to $121,952)</td><td class="num">$16,102</td></tr></tbody></table>
+<p>All figures are doubly robust estimates on held-out customers the models never saw, so they measure what each policy would have earned in this experiment.</p>
+<h2>Who to target</h2>
+<ul><li><strong>Persuadables</strong> - x2 above -0.02 and x3 above 0.36 and x5 above 0.4: the treatment_1 changes spend by $20.49 per customer (830 held-out customers).</li><li><strong>Persuadables</strong> - x2 above -0.02 and x3 above 1 and x5 at most 0.4: the treatment_1 changes spend by $12.98 per customer (685 held-out customers).</li><li><strong>Persuadables</strong> - x2 at most -0.02 and x3 above 1.3: the treatment_1 changes spend by $9.59 per customer (651 held-out customers).</li><li><strong>Persuadables</strong> - x2 above -0.02 and x3 at most 0.36 and x5 above 0.4: the treatment_1 changes spend by $5.85 per customer (1,517 held-out customers).</li><li><strong>Persuadables</strong> - x2 above -0.02 and x3 at most 1 and x5 at most 0.4: the treatment_1 changes spend by $5.52 per customer (3,745 held-out customers).</li><li><strong>Sleeping dogs</strong> - x0 at most 0.99 and x2 at most -0.02 and x3 at most 0.32: the treatment_1 changes spend by -$3.38 per customer (3,401 held-out customers).</li></ul>
+<h2>Risks and guardrails</h2>
+<ul><li>Model ranking quality (Qini coefficient, 0 = random, 1 = perfect): treatment_1 0.14 (0.12 to 0.16); treatment_2 0.06 (0.03 to 0.09).</li><li>The model itself expects $16,713 profit from this plan; if true effects are 20% smaller it would be $12,571, and if contact costs are 20% higher, $15,913.</li><li>Economics are assumptions: treatment_1 costs $1.00 per contact; treatment_2 costs $1.50 per contact, and each unit of spend is worth $0.30 of gross profit.</li><li>Targeting-rate ratio across group groups is 0.96 (lowest / highest), which passes the 0.80 screening threshold.</li></ul>
+<h2>Measurement plan</h2>
+<ul><li>Hold back a random 5.0% of the selected customers (192) as a control group. This detects a per-customer effect of $8.37 with 80% power; the expected effect is $13.56 (power 100%).</li><li>For a fresh A/B pilot on conversion, 85 treated and 85 control customers detect a lift from 24.41% to 44.71%.</li><li>Report incremental revenue and profit against the holdout each week; refit the model when the measured effect drifts outside the interval above.</li></ul>
+<p>Method: 5 uplift estimators compared on held-out data; data: synthetic data with known effects. Generated by uplift-decision-lab v0.1.0; every number above is checked against the run's results file.</p>
+</main>
+</body>
+</html>
