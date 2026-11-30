@@ -127,19 +127,22 @@ def design_holdout(
     holdout_fraction: float | None = None,
     alpha: float = 0.05,
     power: float = 0.8,
+    min_fraction: float = 0.05,
     max_fraction: float = 0.5,
 ) -> HoldoutDesign:
     """Size the holdout for measuring a targeted campaign's per-customer effect.
 
     If ``holdout_fraction`` is ``None`` the smallest fraction (in steps of 0.5
-    percentage points, up to ``max_fraction``) that reaches ``power`` at
-    ``expected_effect`` is chosen; if none does, ``max_fraction`` is used.
+    percentage points, from ``min_fraction`` up to ``max_fraction``) that reaches
+    ``power`` at ``expected_effect`` is chosen; if none does, ``max_fraction`` is
+    used. The floor keeps a meaningful control group for ongoing measurement even
+    when the expected effect is large.
     """
     if n_targeted < 4:
         raise ValueError("n_targeted must be at least 4")
     if holdout_fraction is None:
         chosen = max_fraction
-        for step in range(1, int(max_fraction * 200) + 1):
+        for step in range(max(1, round(min_fraction * 200)), int(max_fraction * 200) + 1):
             h = step / 200
             n_h = max(1, round(n_targeted * h))
             if power_means(expected_effect, sd, n_targeted - n_h, n_h, alpha=alpha) >= power:
