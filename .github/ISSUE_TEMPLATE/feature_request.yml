@@ -1,0 +1,23 @@
+name: Feature request
+description: Propose an estimator, metric, decision rule or workflow improvement.
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What decision or analysis is hard today?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposal
+      description: Include references (papers, docs) for new methods.
+    validations:
+      required: true
+  - type: textarea
+    id: validation
+    attributes:
+      label: How would we validate it?
+      description: For example a hand-computed case or recovery of a synthetic ground truth.

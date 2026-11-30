@@ -1,0 +1,30 @@
+name: Bug report
+description: Something is wrong or a number looks incorrect.
+labels: ["bug"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: Include the command or code you ran and the full error or the unexpected number.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Minimal reproduction
+      description: Ideally with synthetic data (`uplift_lab.data.make_synthetic`). Do not paste customer data.
+      render: python
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Output of `uplift version` and `python --version`.
+    validations:
+      required: true
