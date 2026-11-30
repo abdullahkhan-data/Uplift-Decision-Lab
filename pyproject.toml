@@ -47,7 +47,7 @@ mlflow = ["mlflow-skinny>=2.12"]
 uplift = "uplift_lab.cli:app"
 
 [project.urls]
-Homepage = "https://abdullahkhan-data.github.io/uplift-decision-lab/"
+Homepage = "https://abdullahkhan-data.github.io/Uplift-Decision-Lab/"
 Source = "https://github.com/abdullahkhan-data/uplift-decision-lab"
 Issues = "https://github.com/abdullahkhan-data/uplift-decision-lab/issues"
 Changelog = "https://github.com/abdullahkhan-data/uplift-decision-lab/blob/main/CHANGELOG.md"

@@ -12,7 +12,7 @@ against the run.
 [![mypy strict](https://img.shields.io/badge/mypy-strict-informational)](pyproject.toml)
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-green)](LICENSE)
 
-**Live demo:** <https://abdullahkhan-data.github.io/uplift-decision-lab/> - interactive
+**Live demo:** <https://abdullahkhan-data.github.io/Uplift-Decision-Lab/> - interactive
 Qini curves, an ROI simulator and the generated memo, from the committed results.
 
 ![Uplift Decision Lab site: headline results, Qini curve and ROI simulator](docs/assets/site.png)

@@ -13,7 +13,7 @@ version: 0.1.0
 date-released: 2026-11-30
 license: Apache-2.0
 repository-code: "https://github.com/abdullahkhan-data/uplift-decision-lab"
-url: "https://abdullahkhan-data.github.io/uplift-decision-lab/"
+url: "https://abdullahkhan-data.github.io/Uplift-Decision-Lab/"
 keywords:
   - uplift modeling
   - causal inference
